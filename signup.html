@@ -83,7 +83,7 @@
   </div>
 
   <script>
-    document.getElementById("signupForm").addEventListener("submit", function(e) {
+    document.getElementById("signupForm").addEventListener("submit", async function(e) {
       e.preventDefault();
 
       let fullname = document.getElementById("fullname").value;
@@ -97,20 +97,29 @@
         return;
       }
 
-      // Get existing users or create new array
-      let users = JSON.parse(localStorage.getItem("users") || "[]");
-      // Check if email or mobile already exists
-      if (users.some(u => u.email === email || u.mobile === mobile)) {
-        alert("User with this email or mobile already exists.");
-        return;
-      }
-      // Add new user
-      users.push({ fullname, email, mobile, password });
-      localStorage.setItem("users", JSON.stringify(users));
+      try {
+        const response = await fetch('/api/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ fullname, email, password })
+        });
 
-      // Redirect to login page
-      alert("Sign up successful! Please login.");
-      window.location.href = "login.html";
+        const data = await response.json();
+
+        if (data.success) {
+          alert("Registration successful! You are now logged in.");
+          localStorage.setItem("loggedInUser", data.user.fullname);
+          localStorage.setItem("userEmail", data.user.email);
+          window.location.href = "welcome.html";
+        } else {
+          alert(data.error || "Registration failed");
+        }
+      } catch (error) {
+        alert("Network error. Please try again.");
+        console.error('Registration error:', error);
+      }
     });
   </script>
 

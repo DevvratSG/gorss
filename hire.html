@@ -651,14 +651,40 @@
                 renderQuestion();
             });
             
-            document.getElementById('submit-btn').addEventListener('click', () => {
-                 Swal.fire({
-                    icon: 'success',
-                    title: 'Thank you!',
-                    text: 'Your manpower request has been submitted. We will contact you shortly.',
-                }).then(() => {
-                    window.location.href = 'dashboardhire.html';
-                });
+            document.getElementById('submit-btn').addEventListener('click', async () => {
+                try {
+                    const response = await fetch('/api/applications/hire', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thank you!',
+                            text: 'Your manpower request has been submitted. We will contact you shortly.',
+                        }).then(() => {
+                            window.location.href = 'dashboardhire.html';
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Submission Failed',
+                            text: result.error || 'Please try again later.',
+                        });
+                    }
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Network Error',
+                        text: 'Please check your connection and try again.',
+                    });
+                }
             });
         };
         
@@ -680,7 +706,40 @@
             }
         });
 
-        renderQuestion();
+        // Check for existing application data on page load
+        const loadExistingApplication = async () => {
+            try {
+                const response = await fetch('/api/applications/hire');
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success && result.application) {
+                        const app = result.application;
+                        // Pre-populate form data
+                        formData = {
+                            companyName: app.company_name,
+                            businessDomain: app.business_domain,
+                            contactPerson: app.contact_person,
+                            role: app.role,
+                            contactNumber: app.contact_number,
+                            fullLocation: app.full_location,
+                            pinCode: app.pin_code,
+                            manpowerType: app.manpower_type,
+                            manpowerCount: app.manpower_count,
+                            duration: app.duration,
+                            durationValue: app.duration_value,
+                            appointmentDate: app.appointment_date,
+                            appointmentTime: app.appointment_time,
+                            appointmentVenue: app.appointment_venue
+                        };
+                    }
+                }
+            } catch (error) {
+                console.log('No existing application found');
+            }
+            renderQuestion();
+        };
+
+        loadExistingApplication();
     </script>
 </body>
 </html>

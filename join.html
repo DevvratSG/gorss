@@ -792,14 +792,40 @@
                 renderQuestion();
             });
             
-            document.getElementById('submit-btn').addEventListener('click', () => {
-                 Swal.fire({
-                    icon: 'success',
-                    title: 'Thanks from Gorss',
-                    text: 'Your application has been permanently saved.',
-                }).then(() => {
-                    window.location.href = 'dashboardjoin.html';
-                });
+            document.getElementById('submit-btn').addEventListener('click', async () => {
+                try {
+                    const response = await fetch('/api/applications/join', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thanks from Gorss',
+                            text: 'Your application has been permanently saved.',
+                        }).then(() => {
+                            window.location.href = 'dashboardjoin.html';
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Submission Failed',
+                            text: result.error || 'Please try again later.',
+                        });
+                    }
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Network Error',
+                        text: 'Please check your connection and try again.',
+                    });
+                }
             });
         };
         
@@ -820,8 +846,46 @@
             }
         });
 
-        // Initial render
-        renderQuestion();
+        // Check for existing application data on page load
+        const loadExistingApplication = async () => {
+            try {
+                const response = await fetch('/api/applications/join');
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success && result.application) {
+                        const app = result.application;
+                        // Pre-populate form data
+                        formData = {
+                            photo: app.photo,
+                            fullName: app.full_name,
+                            dob: app.date_of_birth,
+                            nationality: app.nationality,
+                            mobileNumber: app.mobile_number,
+                            gender: app.gender,
+                            address: {
+                                fullAddress: app.full_address,
+                                pinCode: app.pin_code
+                            },
+                            fatherName: app.father_name,
+                            motherName: app.mother_name,
+                            class10: app.class_10_qualified,
+                            class12: app.class_12_qualified,
+                            degreeDiploma: app.degree_diploma,
+                            englishProficiency: app.english_proficiency,
+                            englishLevel: app.english_level,
+                            workExperience: app.work_experience,
+                            workExperienceYears: app.work_experience_years,
+                            jobField: app.job_fields || []
+                        };
+                    }
+                }
+            } catch (error) {
+                console.log('No existing application found');
+            }
+            renderQuestion();
+        };
+
+        loadExistingApplication();
     </script>
 </body>
 </html>

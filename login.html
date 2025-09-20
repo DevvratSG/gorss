@@ -100,26 +100,37 @@
     <script>
       document
         .getElementById("loginForm")
-        .addEventListener("submit", function (e) {
+        .addEventListener("submit", async function (e) {
           e.preventDefault();
 
-          let loginInput = document.getElementById("loginInput").value;
+          let email = document.getElementById("loginInput").value;
           let password = document.getElementById("loginPassword").value;
 
-          // Get users array from localStorage
-          let users = JSON.parse(localStorage.getItem("users") || "[]");
-          // Find user by email or mobile and password
-          let user = users.find(
-            (u) =>
-              (u.email === loginInput || u.mobile === loginInput) &&
-              u.password === password
-          );
-          if (user) {
-            alert(`Welcome, ${user.fullname}!`);
-            localStorage.setItem("loggedInUser", user.fullname);
-            window.location.href = "welcome.html";
-          } else {
-            alert("Invalid login details");
+          try {
+            const response = await fetch('/api/login', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ email, password })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+              alert(`Welcome, ${data.user.fullname}!`);
+              localStorage.setItem("loggedInUser", data.user.fullname);
+              localStorage.setItem("userEmail", data.user.email);
+              
+              // Use dynamic redirect based on user's application status
+              const redirectTo = data.redirect_to || "welcome.html";
+              window.location.href = redirectTo;
+            } else {
+              alert(data.error || "Login failed");
+            }
+          } catch (error) {
+            alert("Network error. Please try again.");
+            console.error('Login error:', error);
           }
         });
     </script>
