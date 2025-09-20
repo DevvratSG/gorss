@@ -91,48 +91,46 @@
           placeholder="Password"
           required
         />
-        <p><a href="forgot-password.html">Forgot Password?</a></p>
+        <p><a href="resetpassword.html">Forgot Password?</a></p>
         <button type="submit">Sign In</button>
       </form>
       <p>Don't have an account? <a href="signup.html">Sign up</a></p>
     </div>
 
     <script>
-      document
-        .getElementById("loginForm")
-        .addEventListener("submit", async function (e) {
-          e.preventDefault();
+      document.getElementById("loginForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
 
-          let email = document.getElementById("loginInput").value;
-          let password = document.getElementById("loginPassword").value;
+        let email = document.getElementById("loginInput").value;
+        let password = document.getElementById("loginPassword").value;
 
-          try {
-            const response = await fetch('/api/login', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({ email, password })
-            });
+        try {
+          const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email, password })
+          });
 
-            const data = await response.json();
+          const data = await response.json();
 
-            if (data.success) {
-              alert(`Welcome, ${data.user.fullname}!`);
-              localStorage.setItem("loggedInUser", data.user.fullname);
-              localStorage.setItem("userEmail", data.user.email);
-              
-              // Use dynamic redirect based on user's application status
-              const redirectTo = data.redirect_to || "welcome.html";
-              window.location.href = redirectTo;
-            } else {
-              alert(data.error || "Login failed");
-            }
-          } catch (error) {
-            alert("Network error. Please try again.");
-            console.error('Login error:', error);
+          if (data.success) {
+            alert(`Welcome, ${data.user.fullname}!`);
+            localStorage.setItem("loggedInUser", data.user.fullname);
+            localStorage.setItem("userEmail", data.user.email);
+            
+            // Use dynamic redirect based on user's application status
+            const redirectTo = data.redirect_to || "welcome.html";
+            window.location.href = redirectTo;
+          } else {
+            alert(data.error || "Login failed");
           }
-        });
+        } catch (error) {
+          alert("Network error. Please try again.");
+          console.error('Login error:', error);
+        }
+      });
     </script>
   </body>
 </html>
